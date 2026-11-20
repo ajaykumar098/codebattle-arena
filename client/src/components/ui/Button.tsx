@@ -11,19 +11,20 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = "primary", size = "md", loading, disabled, children, ...props }, ref) => {
-    const baseStyles = "inline-flex items-center justify-center font-medium transition-colors focus-visible:outline-none disabled:opacity-50 disabled:pointer-events-none";
+    const baseStyles =
+      "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-150 ease-out focus-visible:outline-none active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100";
 
     const variants = {
-      primary: "bg-[#f59e0b] text-[#0a0a0a] hover:bg-[#eab308]",
-      secondary: "border border-[#6b7280] text-[#e5e5e5] hover:bg-[#1a1a1a]",
-      ghost: "text-[#e5e5e5] hover:bg-[#1a1a1a]",
-      danger: "bg-[#f43f5e] text-[#0a0a0a] hover:bg-[#e11d48]",
+      primary: "bg-accent text-on-accent hover:bg-accent-hover",
+      secondary: "border border-line bg-surface text-fg hover:border-line-strong hover:bg-elevated",
+      ghost: "text-muted hover:bg-elevated hover:text-fg",
+      danger: "bg-danger text-white hover:bg-danger/90",
     };
 
     const sizes = {
       sm: "h-9 px-3 text-sm",
       md: "h-11 px-4 text-sm",
-      lg: "h-[52px] px-6 text-base",
+      lg: "h-12 px-5 text-base",
     };
 
     return (
@@ -33,7 +34,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={disabled || loading}
         {...props}
       >
-        {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+        {loading && <Loader2 className="h-4 w-4 animate-spin" />}
         {children}
       </button>
     );

@@ -1,25 +1,27 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import Card from '../components/ui/Card';
-import Badge from '../components/ui/Badge';
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import Badge from "../components/ui/Badge";
+import PageShell from "../components/layout/PageShell";
+import PageHeader from "../components/layout/PageHeader";
 
 interface Problem {
   _id: string;
   title: string;
   slug: string;
-  difficulty: 'Easy' | 'Medium' | 'Hard';
+  difficulty: "Easy" | "Medium" | "Hard";
   tags: string[];
 }
 
 export default function Problems() {
   const [problems, setProblems] = useState<Problem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'}/api/problems`)
+    fetch(`${import.meta.env.VITE_API_BASE_URL || "http://localhost:5000"}/api/problems`)
       .then((res) => {
-        if (!res.ok) throw new Error('Failed to fetch problems');
+        if (!res.ok) throw new Error("Failed to fetch problems");
         return res.json();
       })
       .then((data) => setProblems(data))
@@ -29,72 +31,66 @@ export default function Problems() {
 
   if (loading) {
     return (
-      <div className="min-h-screen p-8 bg-[#0a0a0a]">
-        <div className="mx-auto max-w-4xl space-y-4">
-          {[...Array(4)].map((_, i) => (
-            <div
-              key={i}
-              className="h-24 bg-[#121212] border border-[#6b7280] rounded-[var(--radius-lg)]"
-            />
+      <PageShell width="wide">
+        <div className="space-y-3">
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="h-16 rounded-lg border border-line bg-surface" />
           ))}
         </div>
-      </div>
+      </PageShell>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen p-8 bg-[#0a0a0a]">
-        <div className="mx-auto max-w-4xl bg-[#f43f5e]/10 border border-[#f43f5e]/30 p-6 text-[#f43f5e] rounded-[var(--radius-lg)]">
-          Error: {error}
-        </div>
-      </div>
+      <PageShell width="wide">
+        <div className="rounded-lg border border-danger/30 bg-danger/10 p-6 text-danger">{error}</div>
+      </PageShell>
     );
   }
 
   return (
-    <div className="min-h-screen px-4 py-10 bg-[#0a0a0a] md:px-8">
-      <div className="mx-auto max-w-4xl">
-        <div className="mb-8">
-          <p className="text-sm font-medium uppercase tracking-wider text-[#f59e0b] font-mono">CodeBattle Arena</p>
-          <h1 className="mt-2 text-[clamp(2rem,6vw,3rem)] font-semibold text-[#e5e5e5] font-mono">Problems</h1>
-          <p className="mt-2 text-[#a1a1aa]">
-            {problems.length} challenges ready to solve
-          </p>
-        </div>
+    <PageShell width="wide">
+      <PageHeader
+        eyebrow="Practice"
+        title="Problem set"
+        description={`${problems.length} challenges ready to solve.`}
+      />
 
-        <div className="grid gap-4 md:grid-cols-2">
-          {problems.map((problem) => (
-            <Link
-              key={problem._id}
-              to={`/problems/${problem.slug}`}
-              className="block"
+      <div className="overflow-hidden rounded-lg border border-line bg-surface">
+        <div className="hidden grid-cols-[3.5rem_1fr_auto_auto] gap-4 border-b border-line px-5 py-3 text-xs font-medium uppercase tracking-wide text-muted sm:grid">
+          <span>#</span>
+          <span>Title</span>
+          <span className="text-right">Difficulty</span>
+          <span />
+        </div>
+        {problems.map((problem, index) => (
+          <Link
+            key={problem._id}
+            to={`/problems/${problem.slug}`}
+            className="group grid grid-cols-1 items-center gap-3 border-b border-line px-5 py-4 transition-colors last:border-b-0 hover:bg-elevated/60 sm:grid-cols-[3.5rem_1fr_auto_auto] sm:gap-4"
+          >
+            <span className="hidden font-mono text-sm text-muted sm:block">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <div className="min-w-0">
+              <h2 className="truncate text-sm font-medium text-fg transition-colors group-hover:text-accent-soft">
+                {problem.title}
+              </h2>
+              {problem.tags.length > 0 && (
+                <p className="mt-1 truncate text-xs text-muted">{problem.tags.join(" · ")}</p>
+              )}
+            </div>
+            <Badge
+              variant={problem.difficulty.toLowerCase() as "easy" | "medium" | "hard"}
+              className="w-fit justify-self-start sm:justify-self-end"
             >
-              <Card className="group transition-colors hover:bg-[#1a1a1a]">
-                <div className="flex items-start justify-between gap-4 mb-3">
-                  <h2 className="text-lg font-semibold text-[#e5e5e5] group-hover:text-[#f59e0b] transition-colors font-mono">
-                    {problem.title}
-                  </h2>
-                  <Badge variant={problem.difficulty.toLowerCase() as "easy" | "medium" | "hard" | "success" | "error" | "neutral" | "accent"}>
-                    {problem.difficulty}
-                  </Badge>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {problem.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="text-xs text-[#a1a1aa] font-mono"
-                    >
-                      #{tag}
-                    </span>
-                  ))}
-                </div>
-              </Card>
-            </Link>
-          ))}
-        </div>
+              {problem.difficulty}
+            </Badge>
+            <ArrowRight className="hidden h-4 w-4 -translate-x-1 text-muted opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:text-accent-soft group-hover:opacity-100 sm:block" />
+          </Link>
+        ))}
       </div>
-    </div>
+    </PageShell>
   );
 }

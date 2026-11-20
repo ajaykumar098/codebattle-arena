@@ -16,13 +16,9 @@ export default function Modal({ isOpen, onClose, title, children, className }: M
 
   useEffect(() => {
     if (isOpen) {
-      // Store the previously focused element
       previousActiveElement.current = document.activeElement as HTMLElement;
-
-      // Focus the modal
       modalRef.current?.focus();
 
-      // Trap focus
       const handleTab = (e: KeyboardEvent) => {
         if (e.key !== "Tab") return;
 
@@ -39,18 +35,14 @@ export default function Modal({ isOpen, onClose, title, children, className }: M
             e.preventDefault();
             lastElement.focus();
           }
-        } else {
-          if (document.activeElement === lastElement) {
-            e.preventDefault();
-            firstElement.focus();
-          }
+        } else if (document.activeElement === lastElement) {
+          e.preventDefault();
+          firstElement.focus();
         }
       };
 
       const handleEscape = (e: KeyboardEvent) => {
-        if (e.key === "Escape") {
-          onClose();
-        }
+        if (e.key === "Escape") onClose();
       };
 
       document.addEventListener("keydown", handleTab);
@@ -62,17 +54,16 @@ export default function Modal({ isOpen, onClose, title, children, className }: M
         document.removeEventListener("keydown", handleEscape);
         document.body.style.overflow = "";
       };
-    } else {
-      // Restore focus when modal closes
-      previousActiveElement.current?.focus();
     }
+
+    previousActiveElement.current?.focus();
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0a0a0a]/80"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/80 p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -81,21 +72,20 @@ export default function Modal({ isOpen, onClose, title, children, className }: M
       <div
         ref={modalRef}
         className={cn(
-          "bg-[#121212] border border-[#6b7280] rounded-[var(--radius-lg)] p-6 w-full max-w-md",
-          "focus:outline-none",
+          "w-full max-w-md rounded-lg border border-line bg-surface p-6 focus:outline-none",
           className
         )}
         onClick={(e) => e.stopPropagation()}
         tabIndex={-1}
       >
         {title && (
-          <div className="flex items-center justify-between mb-4">
-            <h2 id="modal-title" className="text-lg font-semibold text-[#e5e5e5] font-mono">
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <h2 id="modal-title" className="text-lg font-semibold text-fg">
               {title}
             </h2>
             <button
               onClick={onClose}
-              className="p-1 text-[#a1a1aa] hover:text-[#e5e5e5] transition-colors focus-visible:outline-none"
+              className="rounded-md p-1 text-muted hover:bg-elevated hover:text-fg"
               aria-label="Close modal"
             >
               <X className="h-5 w-5" />

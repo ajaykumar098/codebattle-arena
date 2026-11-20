@@ -1,20 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
-import { io, Socket } from 'socket.io-client';
-import { Trophy, Handshake, X } from 'lucide-react';
-import CodeEditor from '../components/CodeEditor';
-import { runPythonTestCase } from '../utils/runPython';
-import Button from '../components/ui/Button';
-import Input from '../components/ui/Input';
-import Card from '../components/ui/Card';
+import { useEffect, useRef, useState } from "react";
+import { io, Socket } from "socket.io-client";
+import { Trophy, Handshake, X } from "lucide-react";
+import CodeEditor from "../components/CodeEditor";
+import { runPythonTestCase } from "../utils/runPython";
+import Button from "../components/ui/Button";
+import Input from "../components/ui/Input";
+import Card from "../components/ui/Card";
+import PageShell from "../components/layout/PageShell";
+import PageHeader from "../components/layout/PageHeader";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
-type Screen =
-  | 'lobby'
-  | 'waiting'
-  | 'countdown'
-  | 'battle'
-  | 'result';
+type Screen = "lobby" | "waiting" | "countdown" | "battle" | "result";
 
 interface Problem {
   title: string;
@@ -51,59 +48,59 @@ interface SubmitResult {
 }
 
 const LANGUAGE_LABELS: Record<string, string> = {
-  python: 'Python',
+  python: "Python",
 };
 
 const MONACO_LANG: Record<string, string> = {
-  python: 'python',
+  python: "python",
 };
 
 export default function PlayWithFriend() {
   const socketRef = useRef<Socket | null>(null);
 
-  const [screen, setScreen] = useState<Screen>('lobby');
-  const [mode, setMode] = useState<'create' | 'join'>('create');
+  const [screen, setScreen] = useState<Screen>("lobby");
+  const [mode, setMode] = useState<"create" | "join">("create");
   const [timerMinutes, setTimerMinutes] = useState(10);
-  const [joinCode, setJoinCode] = useState('');
-  const [error, setError] = useState('');
+  const [joinCode, setJoinCode] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const [room, setRoom] = useState<Room | null>(null);
   const [isHost, setIsHost] = useState(false);
   const [countdownCount, setCountdownCount] = useState<number | null>(null);
   const [timeLeft, setTimeLeft] = useState(0);
-  const [code, setCode] = useState('');
+  const [code, setCode] = useState("");
   const [submitResult, setSubmitResult] = useState<SubmitResult | null>(null);
   const [runResult, setRunResult] = useState<SubmitResult | null>(null);
-  const [runError, setRunError] = useState('');
-  const [submitError, setSubmitError] = useState('');
-  const [opponentStatus, setOpponentStatus] = useState<string>('');
+  const [runError, setRunError] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const [opponentStatus, setOpponentStatus] = useState<string>("");
   const [battleResult, setBattleResult] = useState<BattleResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [pyodideLoading, setPyodideLoading] = useState(false);
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const userId = JSON.parse(localStorage.getItem('user') || '{}')?.id;
+  const userId = JSON.parse(localStorage.getItem("user") || "{}")?.id;
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem("token");
     const socket = io(API_BASE, { auth: { token } });
     socketRef.current = socket;
 
-    socket.on('guest_joined', ({ guestUsername, room: updatedRoom }) => {
+    socket.on("guest_joined", ({ guestUsername, room: updatedRoom }) => {
       setRoom(updatedRoom);
       setOpponentStatus(`${guestUsername} joined the room!`);
     });
 
-    socket.on('countdown', ({ count }) => {
-      setScreen('countdown');
+    socket.on("countdown", ({ count }) => {
+      setScreen("countdown");
       setCountdownCount(count);
     });
 
-    socket.on('battle_start', ({ timerMinutes: mins, startedAt }) => {
-      setScreen('battle');
+    socket.on("battle_start", ({ timerMinutes: mins, startedAt }) => {
+      setScreen("battle");
       setCountdownCount(null);
-      setCode('');
+      setCode("");
       const elapsed = Math.floor((Date.now() - startedAt) / 1000);
       const totalSeconds = mins * 60 - elapsed;
       setTimeLeft(totalSeconds);
@@ -120,22 +117,22 @@ export default function PlayWithFriend() {
       }, 1000);
     });
 
-    socket.on('opponent_submitted', ({ username, passedTests, totalTests }) => {
+    socket.on("opponent_submitted", ({ username, passedTests, totalTests }) => {
       setOpponentStatus(`${username} submitted: ${passedTests}/${totalTests} tests passed`);
     });
 
-    socket.on('battle_end', (result: BattleResult) => {
+    socket.on("battle_end", (result: BattleResult) => {
       setBattleResult(result);
       if (timerRef.current) clearInterval(timerRef.current);
-      setScreen('result');
+      setScreen("result");
     });
 
-    socket.on('opponent_disconnected', ({ username }) => {
+    socket.on("opponent_disconnected", ({ username }) => {
       setOpponentStatus(`${username} disconnected`);
       setError(`${username} left the battle.`);
     });
 
-    socket.on('connect_error', (err) => {
+    socket.on("connect_error", (err) => {
       setError(`Connection error: ${err.message}`);
     });
 
@@ -148,16 +145,16 @@ export default function PlayWithFriend() {
   const handleCreateRoom = () => {
     if (!socketRef.current) return;
     setLoading(true);
-    setError('');
+    setError("");
     socketRef.current.emit(
-      'create_room',
-      { language: 'python', timerMinutes },
+      "create_room",
+      { language: "python", timerMinutes },
       (res: { error?: string; room?: Room }) => {
         setLoading(false);
         if (res.error) return setError(res.error);
         setRoom(res.room!);
         setIsHost(true);
-        setScreen('waiting');
+        setScreen("waiting");
       }
     );
   };
@@ -165,23 +162,19 @@ export default function PlayWithFriend() {
   const handleJoinRoom = () => {
     if (!socketRef.current || !joinCode.trim()) return;
     setLoading(true);
-    setError('');
-    socketRef.current.emit(
-      'join_room',
-      joinCode.trim().toUpperCase(),
-      (res: { error?: string; room?: Room }) => {
-        setLoading(false);
-        if (res.error) return setError(res.error);
-        setRoom(res.room!);
-        setIsHost(false);
-        setScreen('waiting');
-      }
-    );
+    setError("");
+    socketRef.current.emit("join_room", joinCode.trim().toUpperCase(), (res: { error?: string; room?: Room }) => {
+      setLoading(false);
+      if (res.error) return setError(res.error);
+      setRoom(res.room!);
+      setIsHost(false);
+      setScreen("waiting");
+    });
   };
 
   const handleStartBattle = () => {
     if (!socketRef.current) return;
-    socketRef.current.emit('start_battle', (res: { error?: string }) => {
+    socketRef.current.emit("start_battle", (res: { error?: string }) => {
       if (res?.error) setError(res.error);
     });
   };
@@ -190,32 +183,27 @@ export default function PlayWithFriend() {
     if (!socketRef.current || submitting || !room) return;
     setSubmitting(true);
     setSubmitResult(null);
-    setSubmitError('');
-    setError('');
+    setSubmitError("");
+    setError("");
 
     try {
-      // Check if Pyodide needs to be loaded
       const isFirstLoad = !(window as { pyodide?: unknown }).pyodide;
       if (isFirstLoad) {
         setPyodideLoading(true);
       }
 
       let passedTests = 0;
-      let totalTests = 0;
-      let lastError = '';
-
-      // Run ALL test cases (visible + hidden)
-      totalTests = room.problem.testCases?.length || 0;
+      let lastError = "";
+      const totalTests = room.problem.testCases?.length || 0;
 
       for (const testCase of room.problem.testCases || []) {
         const { output, error: pyError } = await runPythonTestCase(
           code,
-          room.problem.functionName || '',
+          room.problem.functionName || "",
           testCase.input
         );
 
         if (pyError) {
-          // Count this test as failed, store error, and continue
           lastError = pyError;
           continue;
         }
@@ -233,9 +221,8 @@ export default function PlayWithFriend() {
       setSubmitError(lastError);
       setRunResult(null);
 
-      // Emit the result via socket (keep existing socket pattern)
       socketRef.current.emit(
-        'battle_submit',
+        "battle_submit",
         { passedTests, totalTests, allPassed },
         (res: { error?: string }) => {
           setSubmitting(false);
@@ -243,7 +230,7 @@ export default function PlayWithFriend() {
         }
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(err instanceof Error ? err.message : "Something went wrong");
       setSubmitting(false);
     } finally {
       setPyodideLoading(false);
@@ -254,32 +241,27 @@ export default function PlayWithFriend() {
     if (!room || submitting) return;
     setSubmitting(true);
     setRunResult(null);
-    setRunError('');
-    setError('');
+    setRunError("");
+    setError("");
 
     try {
-      // Check if Pyodide needs to be loaded
       const isFirstLoad = !(window as { pyodide?: unknown }).pyodide;
       if (isFirstLoad) {
         setPyodideLoading(true);
       }
 
       let passedTests = 0;
-      let totalTests = 0;
-      let lastError = '';
-
-      // Run ALL test cases
-      totalTests = room.problem.testCases?.length || 0;
+      let lastError = "";
+      const totalTests = room.problem.testCases?.length || 0;
 
       for (const testCase of room.problem.testCases || []) {
         const { output, error: pyError } = await runPythonTestCase(
           code,
-          room.problem.functionName || '',
+          room.problem.functionName || "",
           testCase.input
         );
 
         if (pyError) {
-          // Count this test as failed, store error, and continue
           lastError = pyError;
           continue;
         }
@@ -297,7 +279,7 @@ export default function PlayWithFriend() {
       setRunError(lastError);
       setSubmitResult(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setSubmitting(false);
       setPyodideLoading(false);
@@ -305,201 +287,162 @@ export default function PlayWithFriend() {
   };
 
   const formatTime = (seconds: number) => {
-    const m = Math.floor(seconds / 60).toString().padStart(2, '0');
-    const s = (seconds % 60).toString().padStart(2, '0');
+    const m = Math.floor(seconds / 60)
+      .toString()
+      .padStart(2, "0");
+    const s = (seconds % 60).toString().padStart(2, "0");
     return `${m}:${s}`;
   };
 
-  // ─── SCREENS ────────────────────────────────────────────────────────────────
-
-  if (screen === 'lobby') {
+  if (screen === "lobby") {
     return (
-      <div className="min-h-screen bg-[#0a0a0a] px-4 py-10 md:px-8">
-        <div className="mx-auto max-w-lg">
-          <div className="mb-8">
-            <p className="text-sm font-medium uppercase tracking-wider text-[#f59e0b] font-mono">CodeBattle Arena</p>
-            <h1 className="mt-2 text-[clamp(2rem,6vw,3rem)] font-semibold text-[#e5e5e5] font-mono">Challenge a Friend</h1>
-          </div>
+      <PageShell width="narrow">
+        <PageHeader
+          eyebrow="Live match"
+          title="Challenge a friend"
+          description="Create a room or join with an 8-character code."
+        />
 
-          <Card className="mb-6">
-            <p className="text-sm text-[#a1a1aa] leading-relaxed">
-              Challenge a friend to a real-time coding battle. Create a room or join with a code.
-            </p>
-          </Card>
-
-          {/* Mode toggle */}
-          <div className="mb-6 flex border border-[#6b7280] rounded-[var(--radius-lg)]">
-            {(['create', 'join'] as const).map((m) => (
-              <button
-                key={m}
-                onClick={() => { setMode(m); setError(''); }}
-                className={`flex-1 py-3 text-sm font-medium transition-colors ${
-                  mode === m
-                    ? 'bg-[#121212] text-[#e5e5e5] border-r border-[#6b7280]'
-                    : 'text-[#a1a1aa] hover:text-[#e5e5e5]'
-                }`}
-              >
-                {m === 'create' ? 'Create Room' : 'Join Room'}
-              </button>
-            ))}
-          </div>
-
-          {mode === 'create' ? (
-            <Card>
-              <div className="mb-6">
-                <label className="mb-2 block text-sm text-[#a1a1aa] font-mono">
-                  Timer: {timerMinutes} minutes
-                </label>
-                <input
-                  type="range"
-                  min={5}
-                  max={60}
-                  step={5}
-                  value={timerMinutes}
-                  onChange={(e) => setTimerMinutes(Number(e.target.value))}
-                  className="w-full accent-[#f59e0b]"
-                />
-                <div className="mt-1 flex justify-between text-xs text-[#6b7280]">
-                  <span>5 min</span>
-                  <span>60 min</span>
-                </div>
-              </div>
-
-              {error && (
-                <div className="mb-6 bg-[#f43f5e]/10 border border-[#f43f5e]/30 p-4 text-sm text-[#f43f5e] rounded-[var(--radius-lg)]" role="alert">
-                  {error}
-                </div>
-              )}
-
-              <Button
-                onClick={handleCreateRoom}
-                disabled={loading}
-                loading={loading}
-                className="w-full"
-              >
-                {loading ? 'Creating room...' : 'Create Room'}
-              </Button>
-            </Card>
-          ) : (
-            <Card>
-              <div className="mb-6">
-                <Input
-                  label="Room Code"
-                  placeholder="Enter 8-character code"
-                  value={joinCode}
-                  onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                  maxLength={8}
-                  className="font-mono text-center tracking-widest"
-                />
-              </div>
-
-              {error && (
-                <div className="mb-6 bg-[#f43f5e]/10 border border-[#f43f5e]/30 p-4 text-sm text-[#f43f5e] rounded-[var(--radius-lg)]" role="alert">
-                  {error}
-                </div>
-              )}
-
-              <Button
-                onClick={handleJoinRoom}
-                disabled={loading || joinCode.length !== 8}
-                loading={loading}
-                className="w-full"
-              >
-                {loading ? 'Joining...' : 'Join Room'}
-              </Button>
-            </Card>
-          )}
+        <div className="mb-5 grid grid-cols-2 rounded-md border border-line bg-surface p-1">
+          {(["create", "join"] as const).map((m) => (
+            <button
+              key={m}
+              onClick={() => {
+                setMode(m);
+                setError("");
+              }}
+              className={`rounded-sm py-2.5 text-sm font-medium transition-colors duration-150 ${
+                mode === m ? "bg-canvas text-fg" : "text-muted hover:text-fg"
+              }`}
+            >
+              {m === "create" ? "Create room" : "Join room"}
+            </button>
+          ))}
         </div>
-      </div>
-    );
-  }
 
-  if (screen === 'waiting') {
-    return (
-      <div className="min-h-screen bg-[#0a0a0a] px-4 py-10 md:px-8">
-        <div className="mx-auto max-w-lg">
-          <div className="mb-8">
-            <p className="text-sm font-medium uppercase tracking-wider text-[#f59e0b] font-mono">CodeBattle Arena</p>
-            <h1 className="mt-2 text-[clamp(2rem,6vw,3rem)] font-semibold text-[#e5e5e5] font-mono">Battle Lobby</h1>
-          </div>
-
+        {mode === "create" ? (
           <Card>
-            <div className="mb-6">
-              <p className="text-sm text-[#a1a1aa] font-mono mb-2">Room Code</p>
-              <p className="font-mono text-4xl font-bold tracking-widest text-[#f59e0b]">
-                {room?.code}
-              </p>
-              <p className="mt-2 text-xs text-[#6b7280]">Share this code with your friend</p>
+            <label className="mb-2 block text-sm font-medium text-muted">Timer: {timerMinutes} minutes</label>
+            <input
+              type="range"
+              min={5}
+              max={60}
+              step={5}
+              value={timerMinutes}
+              onChange={(e) => setTimerMinutes(Number(e.target.value))}
+              className="w-full accent-accent"
+            />
+            <div className="mt-1 flex justify-between text-xs text-muted">
+              <span>5 min</span>
+              <span>60 min</span>
             </div>
-
-            <div className="mb-6 grid grid-cols-2 gap-3 text-sm">
-              <div className="border border-[#6b7280] bg-[#121212] p-3 rounded-[var(--radius-md)]">
-                <p className="text-[#a1a1aa]">Language</p>
-                <p className="font-semibold text-[#e5e5e5]">
-                  {LANGUAGE_LABELS[room?.language || ''] || room?.language}
-                </p>
-              </div>
-              <div className="border border-[#6b7280] bg-[#121212] p-3 rounded-[var(--radius-md)]">
-                <p className="text-[#a1a1aa]">Timer</p>
-                <p className="font-semibold text-[#e5e5e5]">{room?.timerMinutes} minutes</p>
-              </div>
-            </div>
-
-            <div className="mb-6 space-y-3">
-              <div className="flex items-center gap-3 border border-[#10b981]/20 bg-[#10b981]/5 p-3 rounded-[var(--radius-md)]">
-                <div className="h-2.5 w-2.5 rounded-full bg-[#10b981]" />
-                <span className="text-sm text-[#e5e5e5]">{room?.hostUsername} (Host)</span>
-              </div>
-              <div className={`flex items-center gap-3 border p-3 rounded-[var(--radius-md)] ${
-                room?.guestUsername
-                  ? 'border-[#10b981]/20 bg-[#10b981]/5'
-                  : 'border-[#6b7280] bg-[#121212]'
-              }`}>
-                <div className={`h-2.5 w-2.5 rounded-full ${
-                  room?.guestUsername ? 'bg-[#10b981]' : 'animate-pulse bg-[#6b7280]'
-                }`} />
-                <span className="text-sm text-[#a1a1aa]">
-                  {room?.guestUsername || 'Waiting for opponent...'}
-                </span>
-              </div>
-            </div>
-
-            {opponentStatus && (
-              <p className="mb-6 text-sm text-[#f59e0b]">{opponentStatus}</p>
-            )}
 
             {error && (
-              <div className="mb-6 bg-[#f43f5e]/10 border border-[#f43f5e]/30 p-4 text-sm text-[#f43f5e] rounded-[var(--radius-lg)]" role="alert">
+              <div className="mt-5 rounded-md border border-danger/30 bg-danger/10 p-4 text-sm text-danger" role="alert">
                 {error}
               </div>
             )}
 
-            {isHost && room?.guestUsername && (
-              <Button
-                onClick={handleStartBattle}
-                className="w-full"
-              >
-                Start Battle!
-              </Button>
+            <Button onClick={handleCreateRoom} disabled={loading} loading={loading} className="mt-6 w-full">
+              {loading ? "Creating room..." : "Create room"}
+            </Button>
+          </Card>
+        ) : (
+          <Card>
+            <Input
+              label="Room code"
+              placeholder="ABCD1234"
+              value={joinCode}
+              onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+              maxLength={8}
+              className="text-center font-mono tracking-[0.3em]"
+            />
+
+            {error && (
+              <div className="mt-5 rounded-md border border-danger/30 bg-danger/10 p-4 text-sm text-danger" role="alert">
+                {error}
+              </div>
             )}
 
-            {!isHost && (
-              <p className="text-sm text-[#a1a1aa]">
-                Waiting for host to start the battle...
-              </p>
-            )}
+            <Button
+              onClick={handleJoinRoom}
+              disabled={loading || joinCode.length !== 8}
+              loading={loading}
+              className="mt-6 w-full"
+            >
+              {loading ? "Joining..." : "Join room"}
+            </Button>
           </Card>
-        </div>
-      </div>
+        )}
+      </PageShell>
     );
   }
 
-  if (screen === 'countdown') {
+  if (screen === "waiting") {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0a0a0a]">
+      <PageShell width="narrow">
+        <PageHeader eyebrow="Lobby" title="Battle lobby" description="Share the room code and wait for your opponent." />
+
+        <Card>
+          <p className="text-xs font-medium uppercase tracking-wide text-muted">Room code</p>
+          <p className="mt-2 font-mono text-3xl font-semibold tracking-[0.28em] text-accent-soft">{room?.code}</p>
+          <p className="mt-2 text-xs text-muted">Share this code with your friend</p>
+
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            <div className="rounded-md border border-line bg-elevated p-3">
+              <p className="text-xs text-muted">Language</p>
+              <p className="mt-1 font-medium text-fg">{LANGUAGE_LABELS[room?.language || ""] || room?.language}</p>
+            </div>
+            <div className="rounded-md border border-line bg-elevated p-3">
+              <p className="text-xs text-muted">Timer</p>
+              <p className="mt-1 font-medium text-fg">{room?.timerMinutes} minutes</p>
+            </div>
+          </div>
+
+          <div className="mt-6 space-y-3">
+            <div className="flex items-center gap-3 rounded-md border border-success/20 bg-success/5 p-3">
+              <div className="h-2.5 w-2.5 rounded-full bg-success" />
+              <span className="text-sm text-fg">{room?.hostUsername} (Host)</span>
+            </div>
+            <div
+              className={`flex items-center gap-3 rounded-md border p-3 ${
+                room?.guestUsername ? "border-success/20 bg-success/5" : "border-line bg-elevated"
+              }`}
+            >
+              <div className={`h-2.5 w-2.5 rounded-full ${room?.guestUsername ? "bg-success" : "animate-pulse bg-muted"}`} />
+              <span className="text-sm text-muted">{room?.guestUsername || "Waiting for opponent..."}</span>
+            </div>
+          </div>
+
+          {opponentStatus && <p className="mt-5 text-sm text-accent-soft">{opponentStatus}</p>}
+
+          {error && (
+            <div className="mt-5 rounded-md border border-danger/30 bg-danger/10 p-4 text-sm text-danger" role="alert">
+              {error}
+            </div>
+          )}
+
+          {isHost && room?.guestUsername && (
+            <Button onClick={handleStartBattle} className="mt-6 w-full">
+              Start battle
+            </Button>
+          )}
+
+          {!isHost && <p className="mt-6 text-sm text-muted">Waiting for the host to start the battle...</p>}
+        </Card>
+      </PageShell>
+    );
+  }
+
+  if (screen === "countdown") {
+    return (
+      <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center bg-canvas">
         <div className="text-center">
-          <p className="text-sm font-medium uppercase tracking-wider text-[#f59e0b] font-mono">Get Ready</p>
-          <div className="mt-4 text-[clamp(4rem,20vw,9rem)] font-bold text-[#e5e5e5] font-mono tabular-nums motion-reduce:animate-none animate-pulse">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-soft">Get ready</p>
+          <div
+            key={countdownCount}
+            className="mt-3 animate-fade-in font-mono text-[clamp(4rem,18vw,8rem)] font-semibold tabular-nums text-fg"
+          >
             {countdownCount}
           </div>
         </div>
@@ -507,136 +450,126 @@ export default function PlayWithFriend() {
     );
   }
 
-  if (screen === 'battle' && room) {
-    const timerColor =
-      timeLeft > 60 ? 'text-emerald-300' : timeLeft > 30 ? 'text-amber-300' : 'text-rose-300';
+  if (screen === "battle" && room) {
+    const timerColor = timeLeft > 60 ? "text-success" : timeLeft > 30 ? "text-warning" : "text-danger";
 
     return (
-      <div className="min-h-screen bg-slate-950 px-4 py-6 text-slate-100">
-        <div className="mx-auto max-w-4xl">
-
-          {/* Battle header */}
-          <div className="mb-4 flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900 px-5 py-3">
-            <div className="text-sm text-slate-400">
-              <span className="font-semibold text-slate-200">{room.hostUsername}</span>
-              <span className="mx-2 text-slate-600">vs</span>
-              <span className="font-semibold text-slate-200">{room.guestUsername}</span>
+      <div className="min-h-[calc(100dvh-4rem)] bg-canvas px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-4 grid grid-cols-1 items-center gap-3 rounded-lg border border-line bg-surface px-5 py-3 sm:grid-cols-3">
+            <div className="text-sm text-muted">
+              <span className="font-medium text-fg">{room.hostUsername}</span>
+              <span className="mx-2 text-line">vs</span>
+              <span className="font-medium text-fg">{room.guestUsername}</span>
             </div>
-            <div className={`font-mono text-2xl font-bold tabular-nums ${timerColor}`}>
+            <div className={`text-center font-mono text-2xl font-semibold tabular-nums ${timerColor}`}>
               {formatTime(timeLeft)}
             </div>
-            <div className="text-sm text-slate-400">
-              {LANGUAGE_LABELS[room.language] || room.language}
-            </div>
+            <div className="text-right text-sm text-muted">{LANGUAGE_LABELS[room.language] || room.language}</div>
           </div>
 
           {opponentStatus && (
-            <div className="mb-4 rounded-lg border border-indigo-500/20 bg-indigo-500/5 px-4 py-2 text-sm text-indigo-300">
+            <div className="mb-4 rounded-md border border-accent/20 bg-accent/5 px-4 py-2 text-sm text-accent-soft">
               {opponentStatus}
             </div>
           )}
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            {/* Problem panel */}
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-5">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="font-bold text-slate-100">{room.problem.title}</h2>
-              </div>
-              <p className="whitespace-pre-line text-sm leading-relaxed text-slate-300">
-                {room.problem.description}
-              </p>
+            <Card className="p-5">
+              <h2 className="font-display text-lg font-semibold tracking-tight text-fg">{room.problem.title}</h2>
+              <p className="mt-3 whitespace-pre-line text-sm leading-7 text-muted">{room.problem.description}</p>
               {room.problem.examples.length > 0 && (
-                <div className="mt-4 space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Examples
-                  </p>
+                <div className="mt-5 space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted">Examples</p>
                   {room.problem.examples.slice(0, 2).map((ex, i) => (
-                    <div key={i} className="rounded-lg bg-slate-950 p-3 font-mono text-xs">
-                      <div><span className="text-slate-500">Input: </span><span className="text-slate-300">{ex.input}</span></div>
-                      <div><span className="text-slate-500">Output: </span><span className="text-slate-300">{ex.output}</span></div>
+                    <div key={i} className="rounded-md bg-elevated p-3 font-mono text-xs">
+                      <div>
+                        <span className="text-muted">Input: </span>
+                        <span className="text-fg">{ex.input}</span>
+                      </div>
+                      <div>
+                        <span className="text-muted">Output: </span>
+                        <span className="text-fg">{ex.output}</span>
+                      </div>
                     </div>
                   ))}
                 </div>
               )}
-            </div>
+            </Card>
 
-            {/* Editor panel */}
             <div className="flex flex-col gap-3">
-              <div className="overflow-hidden rounded-xl border border-slate-700">
+              <div className="overflow-hidden rounded-md border border-line">
                 <CodeEditor
                   value={code}
                   onChange={setCode}
-                  language={MONACO_LANG[room.language] || 'javascript'}
+                  language={MONACO_LANG[room.language] || "javascript"}
                   height="420px"
                 />
               </div>
-              <p className="text-xs text-slate-400">
-                Write your solution as a function — e.g., def twoSum(nums, target): ...
-              </p>
+              <p className="text-xs text-muted">Write a function solution, for example: def twoSum(nums, target):</p>
 
               {submitResult && (
-                <div className={`rounded-xl border p-4 ${
-                  submitResult.allPassed && !submitError
-                    ? 'border-emerald-500/30 bg-emerald-500/10'
-                    : 'border-rose-500/30 bg-rose-500/10'
-                }`}>
-                  <p className={`font-semibold ${submitResult.allPassed && !submitError ? 'text-emerald-300' : 'text-rose-300'}`}>
-                    {submitResult.allPassed && !submitError ? '✓ All tests passed!' : '✗ Some tests failed'}
+                <div
+                  className={`rounded-md border p-4 ${
+                    submitResult.allPassed && !submitError
+                      ? "border-success/30 bg-success/10"
+                      : "border-danger/30 bg-danger/10"
+                  }`}
+                >
+                  <p className={`font-semibold ${submitResult.allPassed && !submitError ? "text-success" : "text-danger"}`}>
+                    {submitResult.allPassed && !submitError ? "All tests passed" : "Some tests failed"}
                   </p>
-                  <p className="mt-1 text-sm text-slate-400">
+                  <p className="mt-1 text-sm text-muted">
                     Passed {submitResult.passedTests} / {submitResult.totalTests} test cases
                   </p>
                   {submitError && (
-                    <div className="mt-3 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3">
-                      <p className="text-xs font-semibold text-rose-300">Error:</p>
-                      <p className="mt-1 text-xs text-rose-200 font-mono whitespace-pre-wrap">{submitError}</p>
-                    </div>
+                    <p className="mt-3 whitespace-pre-wrap font-mono text-xs text-danger">{submitError}</p>
                   )}
                 </div>
               )}
 
               {runResult && (
-                <div className={`rounded-xl border p-4 ${
-                  runResult.allPassed && !runError
-                    ? 'border-emerald-500/30 bg-emerald-500/10'
-                    : 'border-rose-500/30 bg-rose-500/10'
-                }`}>
-                  <p className={`font-semibold ${runResult.allPassed && !runError ? 'text-emerald-300' : 'text-rose-300'}`}>
-                    {runResult.allPassed && !runError ? '✓ All tests passed!' : '✗ Some tests failed'}
+                <div
+                  className={`rounded-md border p-4 ${
+                    runResult.allPassed && !runError ? "border-success/30 bg-success/10" : "border-danger/30 bg-danger/10"
+                  }`}
+                >
+                  <p className={`font-semibold ${runResult.allPassed && !runError ? "text-success" : "text-danger"}`}>
+                    {runResult.allPassed && !runError ? "All tests passed" : "Some tests failed"}
                   </p>
-                  <p className="mt-1 text-sm text-slate-400">
+                  <p className="mt-1 text-sm text-muted">
                     Passed {runResult.passedTests} / {runResult.totalTests} test cases
                   </p>
-                  {runError && (
-                    <div className="mt-3 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3">
-                      <p className="text-xs font-semibold text-rose-300">Error:</p>
-                      <p className="mt-1 text-xs text-rose-200 font-mono whitespace-pre-wrap">{runError}</p>
-                    </div>
-                  )}
+                  {runError && <p className="mt-3 whitespace-pre-wrap font-mono text-xs text-danger">{runError}</p>}
                 </div>
               )}
 
               {error && (
-                <p className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-300">
-                  {error}
-                </p>
+                <p className="rounded-md border border-danger/30 bg-danger/10 p-3 text-sm text-danger">{error}</p>
               )}
 
               <div className="flex gap-2">
-                <button
+                <Button
+                  variant="secondary"
                   onClick={handleRun}
                   disabled={submitting || pyodideLoading}
-                  className="flex-1 rounded-xl bg-slate-700 py-3 text-sm font-semibold text-white shadow-lg hover:bg-slate-600 disabled:opacity-50"
+                  className="flex-1"
                 >
-                  {pyodideLoading ? 'Loading Python runtime...' : submitting ? 'Running...' : 'Run Tests'}
-                </button>
-                <button
+                  {pyodideLoading ? "Loading Python..." : submitting ? "Running..." : "Run tests"}
+                </Button>
+                <Button
                   onClick={handleSubmit}
                   disabled={submitting || pyodideLoading || !!submitResult?.allPassed}
-                  className="flex-1 rounded-xl bg-indigo-500 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 hover:bg-indigo-400 disabled:opacity-50"
+                  className="flex-1"
                 >
-                  {pyodideLoading ? 'Loading Python runtime...' : submitting ? 'Submitting...' : submitResult?.allPassed ? 'Submitted ✓' : 'Submit Solution'}
-                </button>
+                  {pyodideLoading
+                    ? "Loading Python..."
+                    : submitting
+                      ? "Submitting..."
+                      : submitResult?.allPassed
+                        ? "Submitted"
+                        : "Submit"}
+                </Button>
               </div>
             </div>
           </div>
@@ -645,74 +578,68 @@ export default function PlayWithFriend() {
     );
   }
 
-  // Persistent aria-live announcements for screen readers
   const getAnnouncement = () => {
     if (opponentStatus) return opponentStatus;
     if (battleResult) {
       if (!battleResult.winner) return `Battle ended in a draw. ${battleResult.reason}`;
-      const myId = userId;
-      const iWon = battleResult.winner === myId;
+      const iWon = battleResult.winner === userId;
       if (iWon) return `You won the battle. ${battleResult.reason}`;
       return `${battleResult.winnerUsername} won the battle. ${battleResult.reason}`;
     }
     if (error) return error;
-    return '';
+    return "";
   };
 
-  if (screen === 'result') {
-    const myId = userId;
-    const iWon = battleResult?.winner === myId;
+  if (screen === "result") {
+    const iWon = battleResult?.winner === userId;
     const isDraw = !battleResult?.winner;
 
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0a0a0a] px-4">
-        {/* Visually-hidden aria-live region */}
+      <div className="flex min-h-[calc(100dvh-4rem)] items-center justify-center bg-canvas px-4">
         <div className="sr-only" aria-live="polite" role="status">
           {getAnnouncement()}
         </div>
 
         <div className="w-full max-w-md">
-          <Card className={`${
-            isDraw
-              ? 'border-[#6b7280]'
-              : iWon
-              ? 'border-[#10b981]'
-              : 'border-[#f43f5e]'
-          }`}>
-            <div className="flex justify-center mb-6">
+          <Card className={isDraw ? "" : iWon ? "border-success/40" : "border-danger/40"}>
+            <div className="mb-5 flex justify-center">
               {isDraw ? (
-                <Handshake className="h-16 w-16 text-[#a1a1aa]" />
+                <Handshake className="h-14 w-14 text-muted" />
               ) : iWon ? (
-                <Trophy className="h-16 w-16 text-[#10b981]" />
+                <Trophy className="h-14 w-14 text-success" />
               ) : (
-                <X className="h-16 w-16 text-[#f43f5e]" />
+                <X className="h-14 w-14 text-danger" />
               )}
             </div>
-            <h1 className={`text-center text-2xl font-semibold ${
-              isDraw ? 'text-[#e5e5e5]' : iWon ? 'text-[#10b981]' : 'text-[#f43f5e]'
-            } font-mono`}>
-              {isDraw ? 'Draw!' : iWon ? 'You Won!' : 'You Lost'}
+            <h1
+              className={`font-display text-center text-2xl font-semibold tracking-tight ${
+                isDraw ? "text-fg" : iWon ? "text-success" : "text-danger"
+              }`}
+            >
+              {isDraw ? "Draw" : iWon ? "You won" : "You lost"}
             </h1>
             {battleResult?.winnerUsername && !isDraw && (
-              <p className="mt-2 text-center text-sm text-[#a1a1aa]">
-                {iWon ? 'Congratulations!' : `${battleResult.winnerUsername} won`}
+              <p className="mt-2 text-center text-sm text-muted">
+                {iWon ? "Congratulations." : `${battleResult.winnerUsername} won`}
               </p>
             )}
-            <p className="mt-1 text-center text-sm text-[#6b7280]">{battleResult?.reason}</p>
+            <p className="mt-1 text-center text-sm text-muted">{battleResult?.reason}</p>
 
-            {/* Submission breakdown */}
             {battleResult?.submissions && room && (
               <div className="mt-6 space-y-2">
                 {[
                   { id: room.hostId, username: room.hostUsername },
                   { id: room.guestId, username: room.guestUsername },
                 ].map((player) => {
-                  const sub = battleResult.submissions[player.id || ''];
+                  const sub = battleResult.submissions[player.id || ""];
                   return (
-                    <div key={player.id} className="flex items-center justify-between border border-[#6b7280] bg-[#121212] px-4 py-3 rounded-[var(--radius-md)]">
-                      <span className="text-sm font-medium text-[#e5e5e5]">{player.username}</span>
-                      <span className="text-sm text-[#a1a1aa]">
-                        {sub ? `${sub.passedTests}/${sub.totalTests} tests` : 'No submission'}
+                    <div
+                      key={player.id}
+                      className="flex items-center justify-between rounded-md border border-line bg-elevated px-4 py-3"
+                    >
+                      <span className="text-sm font-medium text-fg">{player.username}</span>
+                      <span className="text-sm text-muted">
+                        {sub ? `${sub.passedTests}/${sub.totalTests} tests` : "No submission"}
                       </span>
                     </div>
                   );
@@ -722,17 +649,17 @@ export default function PlayWithFriend() {
 
             <Button
               onClick={() => {
-                setScreen('lobby');
+                setScreen("lobby");
                 setRoom(null);
                 setBattleResult(null);
                 setSubmitResult(null);
-                setOpponentStatus('');
-                setError('');
-                setCode('');
+                setOpponentStatus("");
+                setError("");
+                setCode("");
               }}
               className="mt-6 w-full"
             >
-              Play Again
+              Play again
             </Button>
           </Card>
         </div>

@@ -55,7 +55,7 @@ export default function SplitPane({
         {left}
       </div>
       <div
-        className="w-1 bg-[#6b7280] cursor-col-resize hover:bg-[#f59e0b] transition-colors"
+        className="w-1 cursor-col-resize bg-line transition-colors hover:bg-accent"
         onMouseDown={() => setIsResizing(true)}
         role="separator"
         aria-orientation="vertical"

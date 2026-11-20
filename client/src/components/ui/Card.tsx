@@ -7,10 +7,7 @@ type CardProps = HTMLAttributes<HTMLDivElement>;
 const Card = forwardRef<HTMLDivElement, CardProps>(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn(
-      "bg-[#121212] border border-[#6b7280] rounded-[var(--radius-lg)] p-6",
-      className
-    )}
+    className={cn("rounded-lg border border-line bg-surface p-6 transition-colors duration-150", className)}
     {...props}
   />
 ));

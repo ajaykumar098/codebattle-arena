@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
+import PageShell from "../components/layout/PageShell";
+import PageHeader from "../components/layout/PageHeader";
 
 type User = {
   id: string;
@@ -40,7 +42,6 @@ function Dashboard() {
         const data = await res.json();
         setStats(data);
 
-        // Update localStorage with fresh user data
         const userJson = localStorage.getItem("user");
         if (userJson) {
           const user = JSON.parse(userJson);
@@ -67,80 +68,57 @@ function Dashboard() {
 
   if (loading) {
     return (
-      <main className="min-h-screen px-4 py-10 bg-[#0a0a0a]">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-[#a1a1aa]">Loading...</p>
-        </div>
-      </main>
+      <PageShell>
+        <p className="text-muted">Loading dashboard...</p>
+      </PageShell>
     );
   }
 
   if (error || !stats) {
     return (
-      <main className="min-h-screen px-4 py-10 bg-[#0a0a0a]">
-        <div className="mx-auto max-w-2xl bg-[#f43f5e]/10 border border-[#f43f5e]/30 p-6 text-[#f43f5e] rounded-[var(--radius-lg)]">
+      <PageShell>
+        <div className="rounded-lg border border-danger/30 bg-danger/10 p-6 text-danger">
           {error || "Failed to load dashboard"}
         </div>
-      </main>
+      </PageShell>
     );
   }
 
   const userJson = localStorage.getItem("user");
   const user: User | null = userJson ? JSON.parse(userJson) : null;
 
+  const tiles = [
+    { label: "XP", value: stats.xp, tone: "text-fg" },
+    { label: "Coins", value: stats.coins, tone: "text-fg" },
+    { label: "Rank", value: stats.rank, tone: "text-success" },
+    { label: "Solved", value: stats.totalSolved, tone: "text-fg" },
+    { label: "Easy", value: stats.solvedByDifficulty.Easy, tone: "text-success" },
+    { label: "Medium", value: stats.solvedByDifficulty.Medium, tone: "text-warning" },
+    { label: "Hard", value: stats.solvedByDifficulty.Hard, tone: "text-danger" },
+  ];
+
   return (
-    <main className="min-h-screen px-4 py-10 bg-[#0a0a0a]">
-      <div className="mx-auto max-w-2xl">
-        <div className="mb-8 flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium uppercase tracking-wider text-[#f59e0b] font-mono">CodeBattle Arena</p>
-            <h1 className="mt-2 text-[clamp(2rem,6vw,3rem)] font-semibold text-[#e5e5e5] font-mono">
-              Welcome, {user?.username || "User"}
-            </h1>
-          </div>
+    <PageShell>
+      <PageHeader
+        eyebrow="Profile"
+        title={`Welcome, ${user?.username || "User"}`}
+        description={user?.email}
+        actions={
           <Button variant="secondary" onClick={handleLogout}>
             Logout
           </Button>
-        </div>
+        }
+      />
 
-        <div className="grid grid-cols-3 gap-4 mb-4">
-          <Card className="text-center">
-            <p className="text-sm text-[#a1a1aa] font-mono">XP</p>
-            <p className="mt-1 text-2xl font-semibold text-[#e5e5e5] font-mono">{stats.xp}</p>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {tiles.map((tile) => (
+          <Card key={tile.label} className="p-5 transition-colors duration-150 hover:border-line-strong">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted">{tile.label}</p>
+            <p className={`mt-2 font-mono text-2xl font-semibold tabular-nums ${tile.tone}`}>{tile.value}</p>
           </Card>
-          <Card className="text-center">
-            <p className="text-sm text-[#a1a1aa] font-mono">Coins</p>
-            <p className="mt-1 text-2xl font-semibold text-[#e5e5e5] font-mono">{stats.coins}</p>
-          </Card>
-          <Card className="text-center">
-            <p className="text-sm text-[#a1a1aa] font-mono">Rank</p>
-            <p className="mt-1 text-2xl font-semibold text-[#10b981] font-mono">{stats.rank}</p>
-          </Card>
-        </div>
-
-        <div className="grid grid-cols-3 gap-4 mb-4">
-          <Card className="text-center">
-            <p className="text-sm text-[#a1a1aa] font-mono">Total Solved</p>
-            <p className="mt-1 text-2xl font-semibold text-[#e5e5e5] font-mono">{stats.totalSolved}</p>
-          </Card>
-          <Card className="text-center">
-            <p className="text-sm text-[#a1a1aa] font-mono">Easy</p>
-            <p className="mt-1 text-2xl font-semibold text-[#10b981] font-mono">{stats.solvedByDifficulty.Easy}</p>
-          </Card>
-          <Card className="text-center">
-            <p className="text-sm text-[#a1a1aa] font-mono">Medium</p>
-            <p className="mt-1 text-2xl font-semibold text-[#f59e0b] font-mono">{stats.solvedByDifficulty.Medium}</p>
-          </Card>
-        </div>
-
-        <Card className="text-center mb-8">
-          <p className="text-sm text-[#a1a1aa] font-mono">Hard</p>
-          <p className="mt-1 text-2xl font-semibold text-[#f43f5e] font-mono">{stats.solvedByDifficulty.Hard}</p>
-        </Card>
-
-        <p className="text-sm text-[#a1a1aa]">{user?.email || ""}</p>
+        ))}
       </div>
-    </main>
+    </PageShell>
   );
 }
 

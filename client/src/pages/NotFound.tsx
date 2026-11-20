@@ -1,20 +1,19 @@
 import { Link } from "react-router-dom";
 import { AlertCircle } from "lucide-react";
+import Button from "../components/ui/Button";
 
 export default function NotFound() {
   return (
-    <main className="min-h-screen flex items-center justify-center px-4 bg-[#0a0a0a]">
-      <div className="text-center">
-        <div className="mb-6 flex justify-center">
-          <AlertCircle className="h-16 w-16 text-[#f43f5e]" />
+    <main className="flex min-h-[calc(100dvh-4rem)] items-center justify-center px-4">
+      <div className="max-w-sm text-center">
+        <div className="mb-5 flex justify-center">
+          <AlertCircle className="h-12 w-12 text-muted" />
         </div>
-        <h1 className="mb-2 text-4xl font-semibold text-[#e5e5e5] font-mono">404</h1>
-        <p className="mb-8 text-[#a1a1aa]">Page not found</p>
-        <Link
-          to="/"
-          className="inline-flex items-center justify-center h-11 px-4 text-sm font-medium bg-[#f59e0b] text-[#0a0a0a] hover:bg-[#eab308] rounded-[var(--radius-md)] transition-colors"
-        >
-          Go to Problems
+        <p className="font-mono text-sm text-muted">404</p>
+        <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-fg">Page not found</h1>
+        <p className="mt-2 text-sm text-muted">This route does not exist in CodeBattle Arena.</p>
+        <Link to="/" className="mt-8 inline-block">
+          <Button>Back to problems</Button>
         </Link>
       </div>
     </main>

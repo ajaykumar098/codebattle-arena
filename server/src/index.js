@@ -22,23 +22,40 @@ const io = new Server(server, {
 
 const PORT = process.env.PORT || 5000;
 const MONGO_URI = process.env.MONGO_URI || "";
+const MONGO_RETRY_MS = 5000;
 let isMongoConnected = false;
+let mongoRetryTimer = null;
 
 app.use(cors());
 app.use(express.json());
+
+const scheduleMongoRetry = () => {
+  if (mongoRetryTimer || !MONGO_URI) return;
+  mongoRetryTimer = setTimeout(() => {
+    mongoRetryTimer = null;
+    connectToMongo();
+  }, MONGO_RETRY_MS);
+};
 
 const connectToMongo = async () => {
   if (!MONGO_URI) {
     console.warn("MONGO_URI not set. Running without database connection.");
     return;
   }
+  if (mongoose.connection.readyState === 1) {
+    isMongoConnected = true;
+    return;
+  }
   try {
-    await mongoose.connect(MONGO_URI);
+    await mongoose.connect(MONGO_URI, {
+      serverSelectionTimeoutMS: 10000,
+    });
     isMongoConnected = true;
     console.log("MongoDB connected successfully.");
   } catch (error) {
     isMongoConnected = false;
     console.error("MongoDB connection failed:", error.message);
+    scheduleMongoRetry();
   }
 };
 
@@ -54,8 +71,17 @@ app.use("/api/auth", authRoutes);
 app.use("/api/problems", problemRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 
-mongoose.connection.on("connected", () => { isMongoConnected = true; });
-mongoose.connection.on("disconnected", () => { isMongoConnected = false; });
+mongoose.connection.on("connected", () => {
+  isMongoConnected = true;
+});
+mongoose.connection.on("disconnected", () => {
+  isMongoConnected = false;
+  console.warn("MongoDB disconnected. Retrying...");
+  scheduleMongoRetry();
+});
+mongoose.connection.on("error", () => {
+  isMongoConnected = false;
+});
 
 initBattleSocket(io);
 

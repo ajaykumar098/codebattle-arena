@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import Card from "../components/ui/Card";
+import PageShell from "../components/layout/PageShell";
+import PageHeader from "../components/layout/PageHeader";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
@@ -37,44 +39,46 @@ function SetupCheck() {
   }, []);
 
   return (
-    <main className="min-h-screen px-4 py-10 bg-[#0a0a0a]">
-      <div className="mx-auto max-w-2xl">
-        <div className="mb-8">
-          <p className="text-sm font-medium uppercase tracking-wider text-[#f59e0b] font-mono">CodeBattle Arena</p>
-          <h1 className="mt-2 text-[clamp(2rem,6vw,3rem)] font-semibold text-[#e5e5e5] font-mono">Setup Checkpoint</h1>
-          <p className="mt-3 text-[#a1a1aa]">
-            Frontend is running with React + TypeScript + Tailwind. This page verifies backend and Mongo
-            connectivity.
-          </p>
-        </div>
+    <PageShell width="narrow">
+      <PageHeader
+        eyebrow="System"
+        title="Setup checkpoint"
+        description="Verifies that the API and MongoDB are reachable from this frontend."
+      />
 
-        <Card className="mb-4">
-          <p className="text-sm text-[#a1a1aa] font-mono">Backend URL</p>
-          <p className="mt-1 font-mono text-sm text-[#e5e5e5]">{API_BASE_URL}</p>
+      <div className="space-y-4">
+        <Card>
+          <p className="text-xs font-medium uppercase tracking-wide text-muted">Backend URL</p>
+          <p className="mt-2 break-all font-mono text-sm text-fg">{API_BASE_URL}</p>
         </Card>
 
         <Card>
-          <p className="text-sm text-[#a1a1aa] font-mono">Health Check</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-muted">Health check</p>
 
-          {loading && <p className="mt-2 text-[#f59e0b]">Checking backend...</p>}
-
-          {!loading && error && <p className="mt-2 text-[#f43f5e]">Error: {error}</p>}
+          {loading && <p className="mt-3 text-sm text-accent-soft">Checking backend...</p>}
+          {!loading && error && <p className="mt-3 text-sm text-danger">Error: {error}</p>}
 
           {!loading && health && (
-            <div className="mt-3 space-y-1 text-sm text-[#e5e5e5]">
-              <p>{health.message}</p>
-              <p>Server Time: {new Date(health.serverTime).toLocaleString()}</p>
-              <p>
-                MongoDB:{" "}
-                <span className={health.dbConnected ? "text-[#10b981]" : "text-[#f59e0b]"}>
-                  {health.dbConnected ? "Connected" : "Not connected (check server .env)"}
-                </span>
-              </p>
-            </div>
+            <dl className="mt-4 space-y-3 text-sm">
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted">Status</dt>
+                <dd className="text-right text-fg">{health.message}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted">Server time</dt>
+                <dd className="text-right text-fg">{new Date(health.serverTime).toLocaleString()}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted">MongoDB</dt>
+                <dd className={health.dbConnected ? "text-success" : "text-warning"}>
+                  {health.dbConnected ? "Connected" : "Not connected"}
+                </dd>
+              </div>
+            </dl>
           )}
         </Card>
       </div>
-    </main>
+    </PageShell>
   );
 }
 

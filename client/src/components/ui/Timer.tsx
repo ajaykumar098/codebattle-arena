@@ -13,9 +13,9 @@ export default function Timer({ seconds, className }: TimerProps) {
   };
 
   const getColor = () => {
-    if (seconds > 60) return "text-[#10b981]";
-    if (seconds > 30) return "text-[#f59e0b]";
-    return "text-[#f43f5e]";
+    if (seconds > 60) return "text-success";
+    if (seconds > 30) return "text-warning";
+    return "text-danger";
   };
 
   return (
