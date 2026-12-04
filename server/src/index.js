@@ -13,9 +13,21 @@ dotenv.config();
 
 const app = express();
 const server = http.createServer(app);
+const allowedOrigins = [
+  "http://localhost:8080",
+  "http://localhost:5173",
+];
+
+const corsOrigin = (origin, callback) => {
+  if (!origin || allowedOrigins.includes(origin)) {
+    return callback(null, true);
+  }
+  return callback(null, origin);
+};
+
 const io = new Server(server, {
   cors: {
-    origin: "*",
+    origin: corsOrigin,
     methods: ["GET", "POST"],
   },
 });
@@ -26,7 +38,10 @@ const MONGO_RETRY_MS = 5000;
 let isMongoConnected = false;
 let mongoRetryTimer = null;
 
-app.use(cors());
+app.use(cors({
+  origin: corsOrigin,
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+}));
 app.use(express.json());
 
 const scheduleMongoRetry = () => {
