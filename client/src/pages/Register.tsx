@@ -81,7 +81,7 @@ function Register() {
 
       <section className="flex items-center justify-center px-4 py-12 sm:px-8">
         <div className="w-full max-w-md">
-          <div className="rounded-lg border border-line bg-surface p-6 transition-colors duration-150 sm:p-8">
+          <div className="animate-pop-in rounded-xl border border-line bg-surface p-6 shadow-[0_20px_50px_rgb(0_0_0/0.35)] sm:p-8">
             <h2 className="font-display text-2xl font-semibold tracking-tight text-fg">Create account</h2>
             <p className="mt-2 text-sm text-muted">Enter your details to get started.</p>
 

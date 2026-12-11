@@ -24,7 +24,7 @@ function Navbar() {
   };
 
   const linkClasses = ({ isActive }: { isActive: boolean }) =>
-    `rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 ${
+    `whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition-all duration-200 lg:px-4 ${
       isActive
         ? "bg-accent/15 text-accent"
         : "text-muted hover:bg-elevated hover:text-fg"
