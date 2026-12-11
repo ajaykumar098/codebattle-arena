@@ -64,6 +64,7 @@ export default function Problems() {
           <span className="text-right">Difficulty</span>
           <span />
         </div>
+        <div className="stagger">
         {problems.map((problem, index) => (
           <Link
             key={problem._id}
@@ -90,6 +91,7 @@ export default function Problems() {
             <ArrowRight className="hidden h-4 w-4 -translate-x-1 text-muted opacity-0 transition-all duration-150 group-hover:translate-x-0 group-hover:text-accent-soft group-hover:opacity-100 sm:block" />
           </Link>
         ))}
+        </div>
       </div>
     </PageShell>
   );

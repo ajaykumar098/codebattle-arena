@@ -49,14 +49,14 @@ function Login() {
     <main className="flex min-h-dvh items-center justify-center bg-canvas px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-8 flex items-center justify-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-sm bg-accent font-mono text-xs font-bold text-on-accent">
+          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-accent font-mono text-xs font-bold text-on-accent">
             CB
           </span>
           <span className="font-display text-sm font-semibold tracking-tight text-fg">
             CodeBattle<span className="text-accent">Arena</span>
           </span>
         </div>
-        <div className="rounded-lg border border-line bg-surface p-6 transition-colors duration-150 sm:p-8">
+        <div className="animate-pop-in rounded-xl border border-line bg-surface p-6 shadow-[0_20px_50px_rgb(0_0_0/0.35)] sm:p-8">
             <h2 className="font-display text-2xl font-semibold tracking-tight text-fg">Welcome back</h2>
             <p className="mt-2 text-sm text-muted">Sign in to continue to your dashboard.</p>
 

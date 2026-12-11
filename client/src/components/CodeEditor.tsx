@@ -14,15 +14,15 @@ const beforeMount: BeforeMount = (monaco) => {
     inherit: true,
     rules: [],
     colors: {
-      "editor.background": "#0d1117",
-      "editor.foreground": "#e6edf3",
+      "editor.background": "#0a0f1c",
+      "editor.foreground": "#eef2fa",
       "editorLineNumber.foreground": "#6e7681",
-      "editorLineNumber.activeForeground": "#8b949e",
-      "editor.lineHighlightBackground": "#161b22",
-      "editor.selectionBackground": "#4f8ff740",
-      "editorCursor.foreground": "#4f8ff7",
-      "editorWidget.background": "#161b22",
-      "editorWidget.border": "#2d333b",
+      "editorLineNumber.activeForeground": "#94a3bf",
+      "editor.lineHighlightBackground": "#111828",
+      "editor.selectionBackground": "#2dd4bf40",
+      "editorCursor.foreground": "#2dd4bf",
+      "editorWidget.background": "#111828",
+      "editorWidget.border": "#222e45",
     },
   });
 };

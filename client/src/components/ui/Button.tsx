@@ -15,7 +15,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       "inline-flex items-center justify-center gap-2 rounded-md font-medium transition-all duration-150 ease-out focus-visible:outline-none active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100";
 
     const variants = {
-      primary: "bg-accent text-on-accent hover:bg-accent-hover",
+      primary: "bg-accent font-semibold text-on-accent shadow-[0_4px_14px_rgb(45_212_191/0.25)] hover:-translate-y-px hover:bg-accent-hover hover:shadow-[0_6px_20px_rgb(45_212_191/0.35)]",
       secondary: "border border-line bg-surface text-fg hover:border-line-strong hover:bg-elevated",
       ghost: "text-muted hover:bg-elevated hover:text-fg",
       danger: "bg-danger text-white hover:bg-danger/90",

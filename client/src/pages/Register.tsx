@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
@@ -55,7 +55,7 @@ function Register() {
     <main className="grid min-h-dvh bg-canvas lg:grid-cols-2">
       <section className="hidden flex-col justify-between border-r border-line bg-surface px-12 py-12 lg:flex">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-sm bg-accent font-mono text-xs font-bold text-on-accent">
+          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-accent font-mono text-xs font-bold text-on-accent">
             CB
           </span>
           <span className="font-display text-sm font-semibold tracking-tight">
@@ -67,7 +67,7 @@ function Register() {
           <p className="mt-4 text-base leading-7 text-muted">
             Track XP, climb ranks, and challenge friends in live coding matches.
           </p>
-          <div className="mt-8 rounded-md border border-line bg-canvas p-4 font-mono text-[13px] leading-6">
+          <div className="mt-8 rounded-lg border border-line bg-canvas p-4 font-mono text-[13px] leading-6">
             <p className="text-muted">$ arena join --code K7Q2</p>
             <p className="text-muted">waiting for opponent...</p>
             <p>

@@ -110,7 +110,7 @@ function Dashboard() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {tiles.map((tile) => (
           <Card key={tile.label} className="p-5 transition-colors duration-150 hover:border-line-strong">
             <p className="text-xs font-medium uppercase tracking-wide text-muted">{tile.label}</p>
